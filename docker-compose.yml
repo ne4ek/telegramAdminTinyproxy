@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  telegram-bot:
+    build: .
+    container_name: telegram-tinyproxy-bot
+    restart: unless-stopped
+    
+    # Привилегированный режим для доступа к systemctl на хосте
+    privileged: true
+    
+    # Переменные окружения
+    env_file:
+      - .env
+    
+    # Монтируем конфигурационный файл tinyproxy с хоста
+    # Это позволяет боту читать и изменять конфигурацию tinyproxy
+    volumes:
+      - /etc/tinyproxy/tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:rw
+    
+    # Используем PID хоста для доступа к systemd (чтобы systemctl работал)
+    pid: host
+
